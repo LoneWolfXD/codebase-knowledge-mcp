@@ -1,1 +1,2 @@
 mcp[cli]==1.9.4
+streamlit
