@@ -1,0 +1,3 @@
+src/auth/*      @jaya-team-identity
+src/payments/*  @jaya-team-payments
+src/users/*     @jaya-team-platform

@@ -1,0 +1,92 @@
+[
+  {
+    "date": "2020-11-24",
+    "title": "SSRF via crafted redirect location (SNYK-JS-AXIOS-1038255)",
+    "path": "lib/adapters/http.js",
+    "module": "http-adapter",
+    "severity": "high",
+    "tags": ["ssrf", "redirect", "http-adapter"],
+    "commit": "c7329fefc890050edd51e40e469a154d0117fc55",
+    "summary": "A server could respond with a redirect Location header crafted to make axios issue a follow-up request to an internal/unintended host, enabling server-side request forgery. Fixed by validating and normalizing redirect targets in the Node http adapter (PR #3410)."
+  },
+  {
+    "date": "2023-10-26",
+    "title": "CVE-2023-45857: XSRF-TOKEN leaked to third-party hosts on absolute-URL requests",
+    "path": "lib/adapters/xhr.js",
+    "module": "xhr-adapter",
+    "severity": "high",
+    "tags": ["csrf", "xsrf", "credential-leak", "xhr-adapter"],
+    "commit": "96ee232bd3ee4de2e657333d4d2191cd389e14d0",
+    "summary": "axios attached the XSRF-TOKEN cookie value as a request header even when the request URL was an absolute URL pointing to a different (third-party) origin, leaking the token cross-site. Fixed in the XHR adapter to only send the header for same-origin requests (PR #6028)."
+  },
+  {
+    "date": "2023-12-26",
+    "title": "ReDoS in combineURLs via catastrophic backtracking regex",
+    "path": "lib/helpers/combineURLs.js",
+    "module": "helpers",
+    "severity": "medium",
+    "tags": ["redos", "denial-of-service", "regex", "helpers"],
+    "commit": "5e7ad38fb0f819fceb19fb2ee5d5d38f56aa837d",
+    "summary": "The regex used to strip trailing/leading slashes when joining a baseURL and relative URL was vulnerable to catastrophic backtracking on pathological input, allowing a Regular Expression Denial of Service. Fixed by replacing it with a linear-time implementation (PR #6132)."
+  },
+  {
+    "date": "2024-01-03",
+    "title": "Prototype pollution in formDataToJSON via crafted field names",
+    "path": "lib/helpers/formDataToJSON.js",
+    "module": "helpers",
+    "severity": "high",
+    "tags": ["prototype-pollution", "formdata", "helpers"],
+    "commit": "3c0c11cade045c4412c242b5727308cff9897a0e",
+    "summary": "FormData keys like '__proto__[polluted]' were not rejected before being used to build nested objects, allowing an attacker-controlled form payload to pollute Object.prototype. Fixed by adding an explicit guard against '__proto__' path segments (PR #6167)."
+  },
+  {
+    "date": "2024-08-13",
+    "title": "CVE-2024-39338 (SNYK-JS-AXIOS-7361793): SSRF via protocol-relative URL bypassing baseURL",
+    "path": "lib/helpers/isAbsoluteURL.js",
+    "module": "helpers",
+    "severity": "high",
+    "tags": ["ssrf", "url-parsing", "helpers"],
+    "commit": "07a661a2a6b9092c4aa640dcc7f724ec5e65bdda",
+    "summary": "isAbsoluteURL treated protocol-relative URLs (e.g. '//attacker.example') as absolute, so a request built against a trusted baseURL could be silently redirected to an attacker-controlled host. Commit 07a661a2 fixed this by requiring an explicit scheme; commit 6b6b605e (same day, PR #6539/#6543) reverted that regex change back to the vulnerable optional-scheme form, so isAbsoluteURL.js still classifies protocol-relative URLs as absolute today. The SSRF is nonetheless closed in practice via a separate mitigation in lib/adapters/http.js: the Node request path parses the URL with no base ('new URL(fullPath, undefined)'), so a schemeless protocol-relative URL has nothing to resolve against and throws instead of silently redirecting."
+  },
+  {
+    "date": "2025-09-10",
+    "title": "CVE-2025-58754: unbounded memory allocation decoding large data: URLs",
+    "path": "lib/adapters/http.js",
+    "module": "http-adapter",
+    "severity": "medium",
+    "tags": ["denial-of-service", "data-url", "http-adapter"],
+    "commit": "945435fc51467303768202250debb8d4ae892593",
+    "summary": "maxContentLength was only enforced after a data: URL was fully base64-decoded, so a large enough data: URL could exhaust memory before the size check ever ran. Fixed by estimating the decoded size up front (estimateDataURLDecodedBytes) and enforcing the limit pre-decode (PR #7011)."
+  },
+  {
+    "date": "2026-04-06",
+    "title": "SSRF via no_proxy hostname normalization bypass",
+    "path": "lib/helpers/shouldBypassProxy.js",
+    "module": "http-adapter",
+    "severity": "high",
+    "tags": ["ssrf", "proxy", "no_proxy", "http-adapter"],
+    "commit": "fb3befb6daac6cad26b2e54094d0f2d9e47f24df",
+    "summary": "Hostname matching against the no_proxy list didn't normalize case/trailing dots consistently, so a request could be made to bypass the configured proxy and reach hosts the proxy was meant to gate, enabling SSRF in proxied environments. Fixed by introducing a dedicated shouldBypassProxy helper with consistent normalization (PR #10661)."
+  },
+  {
+    "date": "2026-05-04",
+    "title": "Defense-in-depth: formDataToJSON still writable through an already-polluted prototype",
+    "path": "lib/helpers/formDataToJSON.js",
+    "module": "helpers",
+    "severity": "low",
+    "tags": ["prototype-pollution", "formdata", "helpers", "defense-in-depth"],
+    "commit": "78e8dcf8754ed9d1219628540d69d09bdba5a9be",
+    "summary": "Even after the 2024 __proto__ guard (commit 3c0c11ca), if Object.prototype was already polluted by another library, formDataToJSON's buildPath used a falsy check instead of hasOwnProperty, so writes could still traverse into the inherited (polluted) object. Hardened to use hasOwnProp so writes always land on an own property (PR #7413)."
+  },
+  {
+    "date": "2026-05-25",
+    "title": "SSRF via unguarded socketPath config option",
+    "path": "lib/adapters/http.js",
+    "module": "http-adapter",
+    "severity": "medium",
+    "tags": ["ssrf", "prototype-pollution", "socketPath", "http-adapter"],
+    "commit": "140a17944a6ff175611597c874e218ad6c2afd1c",
+    "summary": "The http adapter read config.socketPath without guarding against inherited/polluted properties, so a polluted prototype chain could redirect a request to an attacker-chosen Unix socket. Fixed by reading the option via hasOwnProp-style guarding (PR #10901)."
+  }
+]

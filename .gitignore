@@ -1,0 +1,13 @@
+# The real target repo clone(s) - not part of this project, regenerate via
+# `git clone` + a junction/symlink to target_repo (see README Setup).
+/repos/
+
+# Python
+__pycache__/
+*.pyc
+
+# Local target_repo link (a junction on Windows, a symlink elsewhere) and
+# any generated coverage report - both point at / describe an external repo.
+/target_repo
+/target_repo.lnk
+coverage.json
